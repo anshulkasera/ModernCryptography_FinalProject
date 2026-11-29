@@ -1,30 +1,74 @@
+import argparse
 import json
+from pathlib import Path
+
 import torch
-from models import LogisticRegressionModel, CreditRiskMLP
+
 from load_data import load_data_financial
-import sys
+from models import LogisticRegressionModel, CreditRiskMLP
 
-X_train, X_test, y_train, y_test, scaler = load_data_financial()
-num_features = X_train.shape[1]
 
-# Pick which model to prove
-try:
-    if sys.argv[1] == "credit":
-        model = CreditRiskMLP(num_features)
-        model.load_state_dict(torch.load("credit_risk_mlp.pth"))
-        model.eval()
-    elif sys.argv[1] == "logistic":
+PROJECT_ROOT = Path(__file__).resolve().parent
+ARTIFACTS_DIR = PROJECT_ROOT / "artifacts"
+CHECKPOINTS_DIR = PROJECT_ROOT / "checkpoints"
+
+MODEL_CHECKPOINTS = {
+    "logistic": "logistic_model.pth",
+    "credit_small": "credit_risk_small_mlp.pth",
+    "credit_medium": "credit_risk_medium_mlp.pth",
+    "credit_large": "credit_risk_large_mlp.pth",
+}
+
+
+def load_model(model_name, num_features):
+    if model_name == "logistic":
         model = LogisticRegressionModel(num_features)
-        model.load_state_dict(torch.load("logistic_model.pth"))
-        model.eval()
-except:
-    print("Please enter correct parameters")
-    sys.exit()
+    elif model_name == "credit_small":
+        model = CreditRiskMLP(num_features)
+    elif model_name == "credit_medium":
+        model = CreditRiskMLP(num_features, hidden_sizes=(16, 8))
+    elif model_name == "credit_large":
+        model = CreditRiskMLP(num_features, hidden_sizes=(32, 16))
+
+    checkpoint_path = CHECKPOINTS_DIR / MODEL_CHECKPOINTS[model_name]
+    model.load_state_dict(torch.load(checkpoint_path, map_location="cpu"))
+    model.eval()
+
+    return model
 
 
-sample = X_test[0:1] 
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("model_name", choices=MODEL_CHECKPOINTS.keys())
+    args = parser.parse_args()
 
-torch.onnx.export(model,sample,"network.onnx",input_names=["input"],output_names=["output"],opset_version=14,)
+    _, X_test, _, _, _ = load_data_financial()
+    num_features = X_test.shape[1]
 
-with open("input.json", "w") as f:
-    json.dump({"input_data": [sample.flatten().tolist()]}, f)
+    model = load_model(args.model_name, num_features)
+    sample = X_test[0:1]
+
+    model_dir = ARTIFACTS_DIR / args.model_name
+    model_dir.mkdir(parents=True, exist_ok=True)
+
+    onnx_path = model_dir / "network.onnx"
+    input_path = model_dir / "input.json"
+
+    torch.onnx.export(
+        model,
+        sample,
+        onnx_path,
+        input_names=["input"],
+        output_names=["output"],
+        opset_version=14,
+        dynamo=False,
+    )
+
+    with open(input_path, "w") as file:
+        json.dump({"input_data": [sample.flatten().tolist()]}, file)
+
+    print(f"Exported {args.model_name} to {model_dir}")
+
+
+if __name__ == "__main__":
+    main()
