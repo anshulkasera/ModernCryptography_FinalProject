@@ -52,18 +52,28 @@ X_train, X_test, y_train, y_test, scaler = load_data_financial()
 num_features = X_train.shape[1]
 
 # Pick which model to prove
-if len(sys.argv) < 2 or sys.argv[1] not in ("credit", "logistic"):
-    print("Please enter correct parameters: credit | logistic")
+if len(sys.argv) < 2 or sys.argv[1] not in ("credit_s","credit_m","credit_l", "logistic"):
+    print("Please enter correct parameters: credit_(size) | logistic")
     sys.exit(1)
 
-if sys.argv[1] == "credit":
+if sys.argv[1] == "credit_s":
     model = CreditRiskMLP(num_features)
-    model.load_state_dict(torch.load("credit_risk_mlp.pth"))
+    model.load_state_dict(torch.load("checkpoints/credit_risk_small_mlp.pth"))
+    linears = [m for m in model.modules() if isinstance(m, nn.Linear)]
+    relu_between = True
+elif sys.argv[1] == "credit_m":
+    model = CreditRiskMLP(num_features, hidden_sizes=(16, 8))
+    model.load_state_dict(torch.load("checkpoints/credit_risk_medium_mlp.pth"))
+    linears = [m for m in model.modules() if isinstance(m, nn.Linear)]
+    relu_between = True
+elif sys.argv[1] == "credit_l":
+    model = CreditRiskMLP(num_features, hidden_sizes=(32, 16))
+    model.load_state_dict(torch.load("checkpoints/credit_risk_large_mlp.pth"))
     linears = [m for m in model.modules() if isinstance(m, nn.Linear)]
     relu_between = True
 else:
     model = LogisticRegressionModel(num_features)
-    model.load_state_dict(torch.load("logistic_model.pth"))
+    model.load_state_dict(torch.load("checkpoints/logistic_model.pth"))
     linears = [model.linear]
     relu_between = False
 model.eval()
