@@ -1,0 +1,23 @@
+{
+  "artifacts": {
+    "onnx_sha256": "b372634d191e1f83791fcc4b90207de7e4560aeb61ea75bd1334036b467227c5",
+    "settings_sha256": "0ce2131d474af03da92208f86d06afdfd5ff3c9a32d82e7c6c9607aab76f6709",
+    "verification_key_sha256": "44a86c1ab8edfea599b8351ab63a02c86a308afe0a383add61259ce03533b44d"
+  },
+  "claim": "The approved fixed model evaluated a private input bound to a public commitment and produced a public logit.",
+  "created_at_utc": "2026-12-01T05:59:05.203465+00:00",
+  "decision_rule": "Predict class 1 when public logit >= 0; otherwise class 0.",
+  "input_visibility": {
+    "Hashed": {
+      "hash_is_public": true,
+      "outlets": []
+    }
+  },
+  "manifest_type": "approved-zkml-model",
+  "model_architecture": "6 -> 16 -> 8 -> 1",
+  "model_id": "credit_medium_hashed",
+  "output_visibility": "Public",
+  "parameter_visibility": "Fixed",
+  "proof_system": "EZKL",
+  "version": "1.0.0"
+}
