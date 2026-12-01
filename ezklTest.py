@@ -46,7 +46,7 @@ async def main():
 
     start = time.perf_counter()
     run_args = ezkl.PyRunArgs()
-    run_args.input_visibility = "private"
+    run_args.input_visibility = "hashed"
     run_args.param_visibility = "fixed"
     run_args.output_visibility = "public"
 
