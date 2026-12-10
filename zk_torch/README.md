@@ -1,4 +1,3 @@
-
 #This section is used to generate ONNX file that are usable for Zk-torch and Ezkl.
 
 For this to work, run the training script found in the parent directory. For the sake of understandability ONNX_zktorch.py was moved from the parent directory for storage. 
