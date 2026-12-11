@@ -17,7 +17,7 @@ import ezkl
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 ARTIFACTS_DIR = PROJECT_ROOT / "artifacts"
-MODEL_NAMES = ["logistic", "credit_small", "credit_medium", "credit_large"]
+MODEL_NAMES = ["logistic", "credit_small", "credit_medium", "credit_large", "credit_very_large", "credit_very_small", "credit_weird"]
 
 
 async def main():
