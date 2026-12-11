@@ -1,5 +1,7 @@
 # Modern Cryptography Final Project
+
 This is a repo for the final project of our team for the cryptography course.
+
 ## Verifiable Private Machine-Learning Inference
 
 This project is a prototype for **verifiable, privacy-preserving machine-learning inference** using zero-knowledge proofs.
@@ -116,7 +118,7 @@ The stronger claim becomes:
 
 The raw feature values remain hidden, but the proof is now bound to one specific committed input.
 
-## End-to-End Pipeline
+## EZKL End-to-End Pipeline
 
 ```text
 Train PyTorch model
@@ -132,7 +134,7 @@ Generate witness and zero-knowledge proof
 Verify proof, privacy properties, and model authorization
 ```
 
-## Baseline Results: Private Inputs
+## EZKL Baseline Results: Private Inputs
 
 All values below use private inputs, fixed model parameters, public outputs, and three proof-generation runs per model. Proof and verification times are medians.
 
@@ -336,7 +338,7 @@ Train and save the models:
 python main.py
 ```
 
-Export a model to ONNX:
+For the EZKL workflow, export a model to ONNX:
 
 ```bash
 python ONNX.py logistic
@@ -378,6 +380,38 @@ python model_manifest.py verify
 python model_manifest.py tamper-test
 ```
 
+### Export a model for both ZKTorch and EZKL
+
+Use `ONNX_zktorch.py` to export a trained checkpoint as an ONNX graph that both frameworks can read. It also writes the matching `input.json` file.
+
+1. Run `python main.py` from the project root to generate the checkpoints, if you have not already done so.
+2. Copy `ONNX_zktorch.py` from its storage directory into its parent directory, alongside `main.py`. Run the exporter from that parent directory.
+3. Choose one model argument from the table below. For example, to export the medium MLP, run `python ONNX_zktorch.py credit_m`.
+
+| Model | Argument for `ONNX_zktorch.py` |
+|---|---|
+| Logistic regression | `logistic` |
+| Small MLP | `credit_s` |
+| Medium MLP | `credit_m` |
+| Large MLP | `credit_l` |
+
+### Run ZKTorch on the exported model
+
+1. Follow the setup instructions in the [official ZKTorch repository](https://github.com/uiuc-kang-lab/zk-torch#prerequisites).
+2. Start with **this project's example `config.yaml` and supplied challenge file**. Update the following entries in the YAML file to use absolute paths on your machine. Keep the exported model and input from the same run.
+
+   | Configuration key | File to use |
+   |---|---|
+   | `model_path` | The exported ONNX model |
+   | `input_path` | The matching `input.json` |
+   | `ptau_path` | This project's supplied Powers of Tau challenge file |
+
+3. From the ZKTorch repository root, run the prover, replacing the example path with the location of your edited configuration.
+
+   ```bash
+   cargo run --release --bin zk_torch --features fold -- "/absolute/path/to/config.yaml"
+   ```
+
 ## Project Structure
 
 ```text
@@ -396,24 +430,6 @@ python model_manifest.py tamper-test
 └── keys/                      # Private signing key; ignored by Git
 ```
 
-## ZKTorch Exploration
-
-The team also explored ZKTorch as a possible alternative zero-knowledge ML backend.
-
-ZKTorch required a manually constructed compatibility-focused ONNX graph rather than the standard PyTorch ONNX exporter used by EZKL. The team developed a compatible export path and began end-to-end testing.
-
-EZKL remains the primary evaluated implementation because it provides the complete reproducible pipeline used for the reported proof, privacy, tampering, commitment-binding, and model-authorization results.
-
-A future EZKL-versus-ZKTorch comparison should use:
-
-- the same trained model;
-- the same held-out input;
-- successful proof generation and verification in both systems;
-- identical visibility assumptions;
-- proof-generation time;
-- verification time;
-- proof size.
-
 ## Limitations
 
 - Timings were measured locally and can vary by hardware and system load.
@@ -425,7 +441,7 @@ A future EZKL-versus-ZKTorch comparison should use:
 
 ## Future Work
 
-- Compare EZKL and ZKTorch using the same model, input, and privacy configuration.
+- Extend the EZKL and ZKTorch comparison to additional models and privacy configurations.
 - Support batched proofs for multiple decisions.
 - Deploy an EVM verifier and measure on-chain verification cost.
 - Add a signed model registry with key rotation and model-version revocation.
